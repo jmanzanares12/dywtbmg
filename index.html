@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fce5eb">
+    <title>¿Querés ser mi novia?</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+    <main id="game">
+        <div class="pattern" id="pattern" aria-hidden="true"></div>
+        <section class="loading" id="loading" role="status">
+            <div class="seal" aria-hidden="true">♡</div>
+            <p>Preparando una preguntita…</p>
+            <div class="progress" aria-hidden="true"></div>
+        </section>
+        <section class="card" id="question" aria-labelledby="title" hidden>
+            <div class="seal" aria-hidden="true">♥</div>
+            <h1 id="title" tabindex="-1">¿Querés ser mi novia?</h1>
+            <div class="actions"><button id="yes" class="primary">Sí</button><button id="no">No</button></div>
+        </section>
+        <section class="card" id="result" aria-labelledby="result-title" hidden>
+            <div class="seal" aria-hidden="true">♥</div>
+            <h2 id="result-title" tabindex="-1">¡Dijo que sí!</h2>
+            <p>Qué bonito que seamos novios. 💗</p>
+            <div class="actions"><button id="replay">Volver a jugar</button></div>
+        </section>
+    </main>
+    <script>
+        const game = document.querySelector('#game');
+        const pattern = document.querySelector('#pattern');
+        const loading = document.querySelector('#loading');
+        const question = document.querySelector('#question');
+        const result = document.querySelector('#result');
+        const no = document.querySelector('#no');
+        let ignoreClickUntil = 0;
+
+        for (const [left, top] of [[8, 13], [28, 10], [72, 14], [91, 22], [10, 45], [86, 49], [19, 74], [76, 79], [7, 91], [51, 90], [94, 89]]) {
+            const heart = document.createElement('span');
+            heart.textContent = '♡';
+            heart.style.left = left + '%';
+            heart.style.top = top + '%';
+            pattern.append(heart);
+        }
+
+        function start() {
+            result.hidden = true;
+            question.hidden = true;
+            question.style.left = '';
+            question.style.top = '';
+            ignoreClickUntil = 0;
+            loading.hidden = false;
+            setTimeout(() => {
+                loading.hidden = true;
+                question.hidden = false;
+                document.querySelector('#title').focus();
+            }, 1250);
+        }
+
+        function moveQuestion(event) {
+            const { width, height } = game.getBoundingClientRect();
+            const card = question.getBoundingClientRect();
+            const horizontal = Math.max(0, width - card.width - 24);
+            const vertical = Math.max(0, height - card.height - 24);
+            const oldX = card.left + card.width / 2;
+            const oldY = card.top + card.height / 2;
+            const button = no.getBoundingClientRect();
+            const offsetX = button.left - oldX;
+            const offsetY = button.top - oldY;
+            const hasPointer = event.detail !== 0 || event.type === 'pointerenter';
+            let best;
+            for (let i = 0; i < 32; i++) {
+                const x = width / 2 + (Math.random() - .5) * horizontal;
+                const y = height / 2 + (Math.random() - .5) * vertical;
+                const distance = Math.hypot(x - oldX, y - oldY);
+                const coversPointer = hasPointer &&
+                    event.clientX >= x + offsetX - 12 && event.clientX <= x + offsetX + button.width + 12 &&
+                    event.clientY >= y + offsetY - 12 && event.clientY <= y + offsetY + button.height + 12;
+                if (!best || distance - (coversPointer ? 1000 : 0) > best.score) {
+                    best = { x, y, score: distance - (coversPointer ? 1000 : 0) };
+                }
+            }
+            question.style.left = best.x / width * 100 + '%';
+            question.style.top = best.y / height * 100 + '%';
+        }
+
+        no.addEventListener('pointerenter', (event) => {
+            if (event.pointerType !== 'mouse' || performance.now() < ignoreClickUntil) return;
+            ignoreClickUntil = performance.now() + 300;
+            moveQuestion(event);
+        });
+        no.addEventListener('click', (event) => {
+            if (event.detail === 0 || performance.now() >= ignoreClickUntil) moveQuestion(event);
+        });
+        window.addEventListener('resize', () => {
+            question.style.left = '';
+            question.style.top = '';
+        });
+        document.querySelector('#yes').addEventListener('click', () => {
+            question.hidden = true;
+            result.hidden = false;
+            document.querySelector('#result-title').focus();
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            for (let i = 0; i < 26; i++) {
+                const heart = document.createElement('span');
+                const angle = i * 2 * Math.PI / 26;
+                const radius = 110 + Math.random() * 240;
+                heart.className = 'particle';
+                heart.setAttribute('aria-hidden', 'true');
+                heart.textContent = i % 3 ? '♥' : '♡';
+                heart.style.setProperty('--x', Math.cos(angle) * radius + 'px');
+                heart.style.setProperty('--y', Math.sin(angle) * radius + 'px');
+                heart.style.setProperty('--r', (Math.random() - .5) * 150 + 'deg');
+                heart.addEventListener('animationend', () => heart.remove(), { once: true });
+                game.append(heart);
+            }
+        });
+        document.querySelector('#replay').addEventListener('click', start);
+        start();
+    </script>
+</body>
+
+</html>
