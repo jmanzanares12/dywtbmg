@@ -19,6 +19,7 @@ body {
 main {
     position: fixed;
     inset: 0;
+    inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     overflow: hidden;
     isolation: isolate;
     background: radial-gradient(ellipse at 18% 20%, #fff8f2, transparent 55%), radial-gradient(ellipse at 90% 95%, #f4a7bd, transparent 60%), #fce5eb
@@ -45,6 +46,8 @@ main {
     left: 50%;
     translate: -50% -50%;
     width: min(430px, calc(100% - 32px));
+    max-height: calc(100% - 24px);
+    overflow: auto;
     text-align: center;
     padding: clamp(22px, 5vw, 42px);
     border: 1px solid #fff;
@@ -166,30 +169,6 @@ button:focus-visible {
     }
 }
 
-@media(max-height:410px) {
-
-    .card,
-    .loading {
-        padding: 12px
-    }
-
-    .seal {
-        width: 37px;
-        height: 37px;
-        font-size: 22px;
-        margin-bottom: 8px
-    }
-
-    .actions {
-        margin-top: 12px
-    }
-
-    h1,
-    h2 {
-        font-size: 30px
-    }
-}
-
 @media(prefers-reduced-motion:reduce) {
 
     *,
@@ -213,10 +192,53 @@ main::before {
 }
 
 @media (max-width: 600px) {
+
+    .card,
+    .loading {
+        width: min(340px, calc(100% - 40px));
+        padding: clamp(14px, 4.5vw, 26px);
+    }
+
+    .actions button {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 145px;
+    }
+
     main::before {
         right: 50%;
         bottom: 0;
         width: min(78vw, 38vh, 340px);
         transform: translateX(50%);
+    }
+}
+
+@media (max-height: 410px) {
+
+    .card,
+    .loading {
+        padding: 12px 18px;
+    }
+
+    .seal {
+        width: 37px;
+        height: 37px;
+        font-size: 22px;
+        margin-bottom: 8px;
+    }
+
+    .actions {
+        margin-top: 12px;
+    }
+
+    h1,
+    h2 {
+        font-size: clamp(24px, 6vw, 30px);
+    }
+
+    main::before {
+        right: 0;
+        width: min(40vw, 62vh, 240px);
+        transform: none;
     }
 }
