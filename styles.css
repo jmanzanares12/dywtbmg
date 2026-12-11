@@ -198,3 +198,25 @@ button:focus-visible {
         transition: none !important
     }
 }
+
+/* Fondo ilustrado. La tarjeta y los controles quedan encima. */
+main::before {
+    content: "";
+    position: absolute;
+    right: clamp(0px, 4vw, 64px);
+    bottom: 0;
+    width: min(44vw, 60vh, 500px);
+    aspect-ratio: 1;
+    background: url("./fondo-snoopy.jpg") center / contain no-repeat;
+    mask-image: radial-gradient(ellipse closest-side, #000 78%, transparent 100%);
+    pointer-events: none;
+}
+
+@media (max-width: 600px) {
+    main::before {
+        right: 50%;
+        bottom: 0;
+        width: min(78vw, 38vh, 340px);
+        transform: translateX(50%);
+    }
+}
